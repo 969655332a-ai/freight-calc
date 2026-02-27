@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>安能物流-在线计费 Pro</title>
+    <style>
+        :root {
+            --primary-color: #e60012; /* 安能红 */
+            --primary-hover: #b3000e;
+            --bg-color: #f8f9fa;
+            --text-color: #333;
+            --border-color: #ddd;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+        }
+
+        body {
+            font-family: -apple-system, system-ui, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            background: #fff;
+            width: 100%;
+            max-width: 480px;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .header-logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary-color);
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .header-logo::after {
+            content: '在线计费 Pro';
+            font-size: 14px;
+            color: #666;
+            font-weight: 400;
+            margin-left: 10px;
+            letter-spacing: 0;
+        }
+
+        .input-wrapper {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 16px;
+            color: var(--text-color);
+            background: #fff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            -webkit-appearance: none; /* 清除iOS默认样式 */
+        }
+
+        select:focus, input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(230, 0, 18, 0.1);
+            outline: none;
+        }
+        
+        /* 优化下拉框箭头 */
+        .select-group {
+            position: relative;
+        }
+        .select-group::after {
+            content: '▼';
+            font-size: 12px;
+            color: #999;
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            background: rgba(230, 0, 18, 0.03);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(230, 0, 18, 0.1);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .checkbox-wrapper:hover {
+            background: rgba(230, 0, 18, 0.06);
+        }
+
+        .checkbox-wrapper input {
+            width: auto;
+            margin: 0 12px 0 0;
+            transform: scale(1.3);
+            cursor: pointer;
+            accent-color: var(--primary-color); /* 设置勾选框颜色 */
+        }
+        
+        .checkbox-text {
+            font-size: 15px;
+            color: #444;
+        }
+        
+        .checkbox-tip {
+            color: #888;
+            font-size: 12px;
+            margin-left: 30px;
+            display: block;
+        }
+
+        button.btn-calc {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            margin-top: 10px;
+            box-shadow: 0 4px 10px rgba(230, 0, 18, 0.2);
+        }
+
+        button.btn-calc:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button.btn-calc:active {
+            transform: scale(0.98);
+        }
+
+        .result-panel {
+            margin-top: 25px;
+            background: #fff9f9;
+            border: 1px dashed rgba(230, 0, 18, 0.3);
+            border-radius: 12px;
+            display: none;
+            overflow: hidden;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-body {
+            padding: 20px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .price-row.cod-fee {
+            border-top: 1px solid rgba(230, 0, 18, 0.1);
+            padding-top: 8px;
+            color: #d35400; /* 突出到付费用 */
+            font-weight: 500;
+        }
+
+        .final-price-wrapper {
+            text-align: center;
+            margin-top: 15px;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+        
+        .final-label {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .final-price {
+            color: var(--primary-color);
+            font-size: 36px;
+            font-weight: 800;
+            line-height: 1;
+        }
+        
+        .btn-copy-wrapper {
+            background: #f0f0f0;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        button.btn-copy {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: #666;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        button.btn-copy:hover {
+            background: #fff;
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        /* 移动端适配 */
+        @media (max-width: 400px) {
+            .container {
+                padding: 20px;
+            }
+            .final-price {
+                font-size: 30px;
+            }
+            select, input, .checkbox-text {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="header-logo">安能物流</div>
+    </div>
+    
+    <div class="input-wrapper">
+        <label>目的地区域：</label>
+        <div class="select-group">
+            <select id="regionSelect">
+                <option value="浙 江|20|0.7">浙江 (起20 / 续0.7)</option>
+                <option value="江苏/上海/安徽|20|0.8">江苏/上海/安徽 (起20 / 续0.8)</option>
+                <option value="福建/江西/广东/山东|25|1.1">福建/江西/广东/山东 (起25 / 续1.1)</option>
+                <option value="河南/河北/湖南/湖北/天津|30|1.2">河南/河北/湖南/湖北/天津 (起30 / 续1.2)</option>
+                <option value="北 京|35|1.4">北京 (起35 / 续1.4)</option>
+                <option value="陕西/山西/广西|35|1.6">陕西/山西/广西 (起35 / 续1.6)</option>
+                <option value="四川/重庆/贵州/云南|35|1.7">四川/重庆/贵州/云南 (起35 / 续1.7)</option>
+                <option value="吉林/辽宁/黑龙江|35|1.8">吉林/辽宁/黑龙江 (起35 / 续1.8)</option>
+                <option value="内蒙古/宁夏/青海/甘肃/海南|45|2.8">内蒙古/宁夏/青海/甘肃/海南 (起45 / 续2.8)</option>
+                <option value="新疆（乌鲁木齐）|50|2.8">新疆 (起50 / 续2.8)</option>
+                <option value="西藏（拉萨）|55|2.8">西藏 (起55 / 续2.8)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="input-wrapper">
+        <label>货物总重量 (kg)：</label>
+        <input type="number" id="weightInput" placeholder="请输入重量（如 12.5）" step="0.1" min="0.1">
+    </div>
+
+    <div class="input-wrapper">
+        <label class="checkbox-wrapper">
+            <input type="checkbox" id="isCOD"> 
+            <div class="checkbox-text-group">
+                <span class="checkbox-text"><b>开启“到付货物”</b></span>
+                <span class="checkbox-tip">额外收取运费的 5%，最低收取 5 元</span>
+            </div>
+        </label>
+    </div>
+
+    <button onclick="calculate()" class="btn-calc">立即计算费用</button>
+
+    <div id="resultPanel" class="result-panel">
+        <div class="result-body">
+            <div class="price-row"><span>目的区域：</span><span id="regionText" style="font-weight:500;">-</span></div>
+            <div class="price-row"><span>计费重量：</span><span id="chargeWeightText">-</span></div>
+            <div class="price-row"><span>基础运费：</span><span id="baseFreightText">¥0.00</span></div>
+            <div id="codFeeRow" class="price-row cod-fee" style="display:none;"><span>到付手续费：</span><span id="codFeeText">¥0.00</span></div>
+            <div class="final-price-wrapper">
+                <div class="final-label">预计总费用</div>
+                <div class="final-price" id="totalPriceText">¥ 0.00</div>
+            </div>
+        </div>
+        <div class="btn-copy-wrapper">
+            <button onclick="copyResult()" id="btnCopy" class="btn-copy">复制计算结果</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 用于存储当前计算详情的全局字符串，方便复制
+    let lastResultString = "";
+
+    function calculate() {
+        // 1. 获取输入参数
+        const regionData = document.getElementById('regionSelect').value.split('|');
+        const regionName = regionData[0];
+        const p10 = parseFloat(regionData[1]); // 10kg起步价
+        const pNext = parseFloat(regionData[1]); // 续重单价
+        const weight = parseFloat(document.getElementById('weightInput').value);
+        const isCOD = document.getElementById('isCOD').checked;
+        const btnCopy = document.getElementById('btnCopy');
+
+        // 初始化复制按钮状态
+        btnCopy.innerText = "复制计算结果";
+
+        // 简易校验
+        if (isNaN(weight) || weight <= 0) {
+            alert("⚠️ 请输入有效的货物重量（必须大于0）哦！");
+            document.getElementById('weightInput').focus();
+            return;
+        }
+
+        // 2. 计算纯运费
+        let freight = 0;
+        let extraWeight = 0;
+        if (weight <= 10) {
+            freight = p10;
+        } else {
+            // 续重向上取整逻辑
+            extraWeight = Math.ceil(weight - 10);
+            freight = p10 + (extraWeight * pNext);
+        }
+
+        // 3. 计算到付手续费
+        let codFee = 0;
+        let codDetails = "";
+        if (isCOD) {
+            codFee = freight * 0.05; // 5%
+            if (codFee < 5) {
+                codFee = 5; // 最低5元限制
+                codDetails = "(按最低 5 元计算)";
+            } else {
+                codDetails = `(按运费的 5% 计算)`;
+            }
+        }
+
+        // 4. 计算总金额
+        const total = freight + codFee;
+
+        // 5. 渲染结果
+        document.getElementById('resultPanel').style.display = 'block';
+        document.getElementById('regionText').innerText = regionName;
+        // 计费重量详情：如果续重存在，显示续重部分
+        document.getElementById('chargeWeightText').innerText = extraWeight > 0 ? `${weight}kg (10kg + ${extraWeight}kg)` : `${weight}kg`;
+        document.getElementById('baseFreightText').innerText = "¥" + freight.toFixed(2);
+        
+        // 处理到付显示
+        const codRow = document.getElementById('codFeeRow');
+        if (isCOD) {
+            codRow.style.display = 'flex';
+            document.getElementById('codFeeText').innerText = "¥" + codFee.toFixed(2);
+        } else {
+            codRow.style.display = 'none';
+        }
+        
+        document.getElementById('totalPriceText').innerText = "¥ " + total.toFixed(2);
+
+        // 滚动到结果页（针对手机）
+        document.getElementById('resultPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        // 6. 生成可复制的文本
+        let weightInfo = extraWeight > 0 ? `${weight}kg (10kg+${extraWeight}kg)` : `${weight}kg`;
+        lastResultString = 
+`--- 安能物流运费估算 ---
+目的区域：${regionName}
+货物重量：${weightInfo}
+基础运费：¥${freight.toFixed(2)}`;
+
+        if(isCOD) {
+            lastResultString += `\n到付手续费：¥${codFee.toFixed(2)} ${codDetails}`;
+        }
+
+        lastResultString += `\n-----------------------
+预计总费用：¥ ${total.toFixed(2)}
+*(本结果仅供参考)*`;
+    }
+
+    // 复制结果功能
+    function copyResult() {
+        const btnCopy = document.getElementById('btnCopy');
+        
+        if (!lastResultString) {
+            alert("请先进行计算！");
+            return;
+        }
+
+        // 使用现代 Clipboard API 如果支持
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(lastResultString).then(function() {
+                // 成功反馈
+                btnCopy.innerText = "✓ 已复制到剪贴板";
+                btnCopy.style.borderColor = "#27ae60";
+                btnCopy.style.color = "#27ae60";
+                
+                // 2秒后还原按钮
+                setTimeout(() => {
+                    btnCopy.innerText = "复制计算结果";
+                    btnCopy.style.borderColor = "";
+                    btnCopy.style.color = "";
+                }, 2000);
+            }, function(err) {
+                // 失败回退
+                alert("复制失败，请手动选择复制。");
+                console.error('Could not copy text: ', err);
+            });
+        } else {
+            // 对旧浏览器的回退支持
+            var textArea = document.createElement("textarea");
+            textArea.value = lastResultString;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                var successful = document.execCommand('copy');
+                if(successful) {
+                   btnCopy.innerText = "✓ 已复制";
+                } else {
+                   alert("复制失败，您的浏览器不支持此功能，请直接拍照。");
+                }
+            } catch (err) {
+                alert("您的浏览器不支持复制功能，请手动截屏。");
+            }
+            document.body.removeChild(textArea);
+        }
+    }
+</script>
+
+</body>
+</html>
